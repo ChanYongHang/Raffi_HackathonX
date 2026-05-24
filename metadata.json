@@ -1,0 +1,6 @@
+{
+  "name": "Raffi",
+  "description": "A warm, playful impulse-saving coach featuring Raffi the giraffe. Helps you reframe purchases and earn accessories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
