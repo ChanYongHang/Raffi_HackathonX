@@ -3,3 +3,8 @@
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+AI Tools Utilised: 
+1. Gemini API
+2. Google AI Studio
+3. Claude
