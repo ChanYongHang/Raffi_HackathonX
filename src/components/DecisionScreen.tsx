@@ -32,6 +32,10 @@ export default function DecisionScreen({
     description: string;
   } | null>(null);
 
+  // New local state hooks to securely remember user selection parameters
+  const [chosenType, setChosenType] = useState<'drop' | 'buy' | 'admit' | 'alternative' | null>(null);
+  const [finalAltPrice, setFinalAltPrice] = useState<number>(0);
+
   const handleDecision = async (type: 'drop' | 'buy' | 'admit' | 'alternative') => {
     setError("");
     let altPriceVal = 0;
@@ -72,8 +76,11 @@ export default function DecisionScreen({
         desc = `You chose a cheaper alternative for RM${altPriceVal.toFixed(2)}. You saved RM ${(item.price_rm - altPriceVal).toFixed(2)} and earned ${coinsEarned} coins. Raffi is happy!`;
       }
 
-      await onDecisionMade(type, { alternative_price: altPriceVal });
+      // 1. Locally cache selections so we can feed them to the database later
+      setChosenType(type);
+      setFinalAltPrice(altPriceVal);
       
+      // 2. Open up the celebration display layout safely
       setSuccessInfo({
         coinsEarned,
         message: msg,
@@ -96,7 +103,7 @@ export default function DecisionScreen({
         </div>
 
         <div className="space-y-2">
-          <h2 className="text-sm font-black text-stone-850 uppercase tracking-wide">
+          <h2 className="text-sm font-black text-stone-855 uppercase tracking-wide">
             {successInfo.message}
           </h2>
           <p className="text-[10px] text-stone-605 font-bold leading-relaxed max-w-[280px] mx-auto">
@@ -112,7 +119,14 @@ export default function DecisionScreen({
 
         <div className="pt-4">
           <button
-            onClick={onBackToHome} // returning back safely
+            onClick={async () => {
+              if (chosenType) {
+                // Submit selection upward to parent handler logic on click execution
+                await onDecisionMade(chosenType, { alternative_price: finalAltPrice });
+              }
+              // Close screen out cleanly and return dashboard focus back home
+              onBackToHome();
+            }}
             className="px-6 py-3.5 bg-stone-800 hover:bg-stone-900 border-2 border-stone-850 text-white rounded-2xl text-[10px] uppercase font-black tracking-widest cursor-pointer shadow-[3px_3px_0px_0px_rgba(28,25,23,1)] transition-all active:scale-95"
           >
             Go Back to Raffi
